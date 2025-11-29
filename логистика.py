@@ -1,55 +1,63 @@
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-fig, ax = plt.subplots(figsize=(18, 12))
+fig, ax = plt.subplots(figsize=(18, 10))
+ax.set_xlim(0, 18)
+ax.set_ylim(0, 12)
+ax.axis('off')
+ax.set_facecolor('#f0f0f0')
 
-def component(name, x, y, w=4.5, h=2.2):
-    box = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3",
-                         linewidth=1.5, edgecolor="black", facecolor="#FDEBD0")
-    ax.add_patch(box)
-    ax.text(x + w/2, y + h/2, name, ha="center", va="center",
-            fontsize=11, fontweight="bold")
-    return (x, y, w, h)
+# Функция для рисования компонента с красивой рамкой
+def draw_component(x, y, width, height, name, color='#a3d2ca'):
+    bbox = FancyBboxPatch((x, y), width, height,
+                          boxstyle="round,pad=0.3,rounding_size=0.2",
+                          linewidth=2, edgecolor='#056676', facecolor=color)
+    ax.add_patch(bbox)
+    ax.text(x + width/2, y + height/2, f"{name}", fontsize=11, ha='center', va='center', fontweight='bold')
 
-def connect(c1, c2, label=""):
-    (x1, y1, w1, h1) = c1
-    (x2, y2, w2, h2) = c2
-    start = (x1 + w1/2, y1)
-    end = (x2 + w2/2, y2 + h2)
-    arrow = FancyArrowPatch(start, end, arrowstyle="->",
-                            mutation_scale=18, linewidth=1.4, color='black')
+# Рисуем компоненты
+draw_component(1, 9, 4, 2, 'Frontend', '#ffd6a5')
+draw_component(7, 9, 4, 2, 'Backend', '#ffd6a5')
+draw_component(13, 9, 4, 2, 'Route Optimization', '#ffd6a5')
+draw_component(7, 6, 4, 2, 'Database', '#caffbf')
+draw_component(1, 6, 4, 2, 'Warehouse Module', '#caffbf')
+draw_component(13, 6, 4, 2, 'Courier Integration', '#caffbf')
+draw_component(7, 3, 4, 2, 'Notification System', '#9bf6ff')
+draw_component(13, 3, 4, 2, 'Analytics System', '#9bf6ff')
+draw_component(1, 3, 4, 2, 'Returns Module', '#9bf6ff')
+
+# Функция для стрелок между компонентами
+def draw_arrow(start, end, text=''):
+    x1, y1 = start
+    x2, y2 = end
+    arrow = FancyArrowPatch((x1, y1), (x2, y2),
+                            arrowstyle='-|>', mutation_scale=20, linewidth=2, color='#056676')
     ax.add_patch(arrow)
-    if label:
-        ax.text((start[0]+end[0])/2, (start[1]+end[1])/2+0.1, label,
-                fontsize=10, ha="center", va="bottom", backgroundcolor="white")
+    if text:
+        ax.text((x1+x2)/2, (y1+y2)/2 + 0.2, text, fontsize=10, ha='center', va='bottom', color='#056676')
 
-frontend = component("Frontend\n(Web + Mobile UI)", 0, 9)
-backend = component("Backend\n(Service Layer)", 8, 9)
-db = component("Database", 16, 9)
-warehouse = component("Warehouse Management\nModule", 8, 6)
-route = component("Route Optimization\nModule", 16, 6)
-courier = component("Courier Integration\nModule", 0, 6)
-notification = component("Notification System", 8, 3)
-analytics = component("Analytics System", 16, 3)
-external_courier = component("External Courier\nServices API", 0, 3)
-payment_api = component("External Payment\nAPI", 16, 0)
-returns_module = component("Returns Management\nModule", 8, 0)
-monitoring = component("Monitoring & Logging\nSubsystem", 0, 0)
+# Координаты стрелок (центры компонентов)
+coords = {
+    'Frontend': (3, 10),
+    'Backend': (9, 10),
+    'Route Optimization': (15, 10),
+    'Database': (9, 7),
+    'Warehouse Module': (3, 7),
+    'Courier Integration': (15, 7),
+    'Notification System': (9, 4),
+    'Analytics System': (15, 4),
+    'Returns Module': (3, 4)
+}
 
-connect(frontend, backend, "REST API / WebSocket")
-connect(backend, db, "SQL / ORM")
-connect(backend, warehouse, "Inventory API")
-connect(backend, route, "Route API")
-connect(backend, courier, "Courier API")
-connect(backend, notification, "Trigger notifications")
-connect(backend, analytics, "Report API")
-connect(courier, external_courier, "Webhook / REST")
-connect(backend, payment_api, "Payment API")
-connect(backend, returns_module, "Return processing")
-connect(backend, monitoring, "Logs / Metrics")
+# Рисуем связи
+draw_arrow(coords['Frontend'], coords['Backend'], 'REST API / WebSocket')
+draw_arrow(coords['Backend'], coords['Database'], 'SQL / Data queries')
+draw_arrow(coords['Backend'], coords['Route Optimization'], 'Route requests')
+draw_arrow(coords['Backend'], coords['Courier Integration'], 'Delivery updates')
+draw_arrow(coords['Backend'], coords['Notification System'], 'Send notifications')
+draw_arrow(coords['Backend'], coords['Analytics System'], 'Reporting data')
+draw_arrow(coords['Warehouse Module'], coords['Backend'], 'Stock updates')
+draw_arrow(coords['Returns Module'], coords['Backend'], 'Return processing')
 
-ax.set_xlim(-2, 20)
-ax.set_ylim(-1, 12)
-ax.axis("off")
-plt.title("Complete Logistics & Delivery System — UML Component Diagram", fontsize=16, fontweight="bold")
+plt.title("Logistics Management System - UML Component Diagram", fontsize=16, fontweight='bold')
 plt.show()
